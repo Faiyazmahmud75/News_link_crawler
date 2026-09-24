@@ -1,61 +1,142 @@
-##  Purpose
-This project has been prepared to collect, analyse and train a Political AI model for an ongoing academic research project. 
-### Requirements
+# News Article Crawler
 
-- Python 3.7+
-- `requests`
-- `beautifulsoup4`
-- `html5lib`
-- `pandas`
+A Python-based web-scraping project for collecting structured articles from selected Bangladeshi news websites. The extracted data can support academic research, dataset preparation, and downstream natural-language or political-analysis workflows.
 
-You can install the dependencies with:
+> **Responsible use:** Use this project only for lawful, ethical research. Respect each publisher's terms of service, robots.txt directives, copyright, rate limits, and applicable privacy and data-protection laws. Do not use the crawler to overload websites or republish protected content without permission.
 
-```bash
-pip install requests beautifulsoup4 html5lib pandas
-```
+## Features
 
-### Usage
+- Extracts article metadata and body text from supported news sources.
+- Uses a common scraper interface with source-specific parsers.
+- Collects the headline, author, article content, publication information, and source name when available.
+- Includes a sitemap crawler for discovering article URLs from daily sitemaps.
+- Writes the results of the main scraper to a CSV file for analysis.
 
-### 1. Clone the Repository
+## Supported sources
 
-```bash
-git clone https://github.com/hiar-ac/political-ai.git
-cd political-ai
-```
+The main scraper currently includes parsers for:
 
-### 2. Install Dependencies
+- Samakal
+- Prothom Alo
+- Kaler Kantho
+- Bhorer Kagoj
+- BD Pratidin
 
-Ensure you have Python 3 installed. Install the required packages:
+Website HTML structures change over time, so individual parsers may need maintenance when a publisher updates its layout.
 
-```bash
-pip install -r requirements.txt
-```
-*If `requirements.txt` does not exist, manually install the packages as shown above.*
+## Requirements
 
-### 3. Run the Scraper
+- Python 3.9 or newer
+- The packages listed in [`requirements.txt`](requirements.txt)
 
-The main script is `main.py`. To extract articles from the supported news sites and save them to a CSV file, run:
+Python 3.9+ is recommended because the project uses recent versions of pandas and Beautiful Soup.
+
+## Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Faiyazmahmud75/News_article_crawler.git
+   cd News_article_crawler
+   ```
+
+2. Create and activate a virtual environment (recommended):
+
+   **macOS/Linux**
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+   **Windows PowerShell**
+
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
+
+3. Install the dependencies:
+
+   ```bash
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+   ```
+
+## Usage
+
+### Scrape the configured article URLs
+
+The URLs processed by the main program are defined in `URLS` in [`main.py`](main.py). Review and replace these examples with URLs you are authorized to access before running the crawler.
 
 ```bash
 python main.py
 ```
 
-This will:
-- Scrape articles from predefined URLs for each site. 
-- Aggregate the results.
-- Output the data to `scrapped_data.csv`.
+The script attempts each configured URL, continues when an individual URL fails, and saves successful results to:
 
-### 4. Output
+```text
+scrapped_data.csv
+```
 
-After running, you'll find a file called `scrapped_data.csv` in the project directory. This file contains all the scraped articles with columns for:
-- **Headline**,
-- **Author**,
-- **Content**,
-- **Published date**, and
-- **Source**
----
-### Additional Information
+The filename is retained for compatibility with the current implementation; “scraped” is the correct spelling in general usage.
 
-Apart from scraping articles, this project also includes a news link scrapper (scrapers > url_crawler.py) that collects article links from the sitemaps of the targetted news websites within a given date range.
+### Output format
 
-Total 2.32 million news links have been collected from 5 newspaper sites using this crawler.
+The CSV contains the fields returned by the source parsers:
+
+| Column | Description |
+| --- | --- |
+| `headline` | Article headline, when available |
+| `author` | Author or reporter information, when available |
+| `content` | Article body text |
+| `published` | Publication date/time text, when available |
+| `source` | Name of the scraper/source |
+
+Some fields may be empty because publishers do not expose the same metadata on every page.
+
+### Discover article URLs from sitemaps
+
+[`scrapers/url_crawler.py`](scrapers/url_crawler.py) contains a separate sitemap-based crawler for Kaler Kantho, BD Pratidin, Samakal, Prothom Alo, and Bhorer Kagoj. Its date range and sitemap templates are configured in the `newspapers` dictionary.
+
+Run it from the repository root with:
+
+```bash
+python -m scrapers.url_crawler
+```
+
+The crawler currently prints progress and stores discovered links in memory while it runs; it does not write a results file by itself. Adjust the date range, output handling, and request rate responsibly before using it for a large collection.
+
+## Project structure
+
+```text
+.
+├── main.py                  # Runs the configured article scrapers
+├── requirements.txt         # Python dependencies
+├── scrapers/
+│   ├── base.py              # Shared fetch-and-parse workflow
+│   ├── *_*.py               # Source-specific article parsers
+│   └── url_crawler.py       # Sitemap URL discovery
+├── utils/
+│   └── helpers.py           # Text-cleaning helpers
+└── db/
+    └── supabase_client.py   # Optional Supabase client helper
+```
+
+## Configuration and development notes
+
+- Add or remove article URLs in `main.py` through the `URLS` mapping.
+- Add a new source by creating a scraper class that inherits from `BaseScraper` and implementing `parse()`.
+- Keep credentials out of source control. The optional Supabase helper reads `Supabase_Url` and `Supabase_Key` from environment variables; do not commit those values.
+- Inspect publisher policies and test parsers against current pages before collecting data.
+
+## Limitations
+
+- Scraping depends on the current HTML structure of each publisher.
+- The project uses fixed URLs in `main.py`; it is not currently a general search or feed service.
+- Network failures, blocked requests, missing metadata, and layout changes can produce incomplete results.
+- The sitemap crawler's current results are held in memory and are not persisted automatically.
+
+## License
+
+No license is currently included in this repository. Unless a license is added, the repository's contents should not be assumed to be available for unrestricted reuse.
