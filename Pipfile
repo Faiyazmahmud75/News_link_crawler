@@ -1,0 +1,18 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+bs4 = "==0.0.2"
+requests = "==2.32.3"
+beautifulsoup4 = "==4.13.4"
+html5lib = "==1.1"
+pandas = "==2.2.3"
+supabase = "*"
+dotenv = "*"
+
+[dev-packages]
+
+[requires]
+python_version = "3.12"

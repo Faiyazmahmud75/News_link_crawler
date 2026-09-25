@@ -63,7 +63,7 @@ if __name__ == "__main__":
     results = run_all()
 
     df = pd.DataFrame(results)
-    df.to_csv('scrapped_data.csv', index=False)
+    df.to_csv('scraped_data.csv', index=False)
     
     print(f"Scraping completed. total {len(results)} articles extracted")
 
